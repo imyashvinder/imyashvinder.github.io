@@ -1,4 +1,4 @@
-const CACHE = "diet-calendar-v7";
+const CACHE = "diet-calendar-v8";
 
 function pageUrl() {
   return new URL("./", self.registration.scope).href;
