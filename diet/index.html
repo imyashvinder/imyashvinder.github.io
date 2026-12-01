@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Diet">
+<meta name="theme-color" content="#f3ecdf">
+<title>Diet calendar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f3ecdf;
+  --ink: #241c14;
+  --soft: #5c5146;
+  --line: #e4d8c4;
+  --card: #fffaf3;
+  --saffron: #c45e28;
+  --tulsi: #1f6b4a;
+  --wash-salt: #e6f3ec;
+  --wash-low: #f8f0dc;
+  --wash-detox: #f8e7eb;
+  --wash-vrat: #f4eaf8;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+body {
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    calc(76px + env(safe-area-inset-bottom))
+    env(safe-area-inset-left);
+}
+
+button, a { font: inherit; color: inherit; }
+
+button {
+  cursor: pointer;
+}
+
+h1, h2, h3, .serif {
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+
+#app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 16px 8px;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--saffron);
+}
+
+h1 {
+  margin: 2px 0 0;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.sub {
+  margin: 8px 0 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.save {
+  margin: 14px 0 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff4e8;
+}
+
+.save ol { margin: 8px 0; padding-left: 1.2rem; }
+.save li { margin: 4px 0; }
+.save p { margin: 8px 0 0; font-size: 15px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.btn, .choice, .plan, .chip {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+
+.btn.solid {
+  background: var(--ink);
+  color: #f6f0e6;
+  border-color: var(--ink);
+}
+
+.choice, .plan { border-radius: 16px; text-align: left; width: 100%; }
+
+.choice.on, .plan.on, .chip.on {
+  border-color: var(--saffron);
+  background: #fff1e6;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 14px 0;
+}
+
+.week button, .cell {
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 12px;
+  min-height: 52px;
+  padding: 4px 0;
+}
+
+.week button.on, .cell.on {
+  border-color: var(--ink);
+  background: var(--card);
+}
+
+.dow, .dtag {
+  display: block;
+  font-size: 11px;
+  color: var(--soft);
+}
+
+.num {
+  display: block;
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.today .num { color: var(--saffron); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  margin: 10px 0;
+}
+
+.card h3 { margin: 0; font-size: 26px; line-height: 1.1; }
+.when { margin: 4px 0 0; color: var(--soft); font-size: 13px; }
+.card ul { margin: 10px 0 0; padding-left: 1.1rem; }
+.card li { margin: 4px 0; }
+.note, .carried { color: var(--soft); font-size: 14px; }
+.plus {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.pick {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  min-height: 44px;
+}
+.check input { width: 22px; height: 22px; accent-color: var(--saffron); pointer-events: none; }
+
+.now {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--saffron);
+  color: white;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tag {
+  border-radius: 999px;
+  background: var(--ink);
+  color: #f6f0e6;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+}
+.tag.quiet { background: transparent; color: var(--soft); border: 1px solid var(--line); }
+
+.days { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+.days button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: #efe6d6;
+}
+.days button.on { background: var(--ink); color: #f6f0e6; }
+
+.monthhead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+.monthhead h2 { margin: 0; font-size: 34px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.grid .dow {
+  text-align: center;
+  padding-bottom: 4px;
+}
+.cell { background: var(--card); border-color: var(--line); }
+.cell.off { opacity: 0.38; background: transparent; border-color: transparent; }
+.cell.low-salt { background: var(--wash-low); }
+.cell.salt-free { background: var(--wash-salt); }
+.cell.detox { background: var(--wash-detox); }
+.cell.vrat { background: var(--wash-vrat); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; color: var(--soft); font-size: 12px; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: -1px; }
+
+.plan { display: block; margin: 8px 0; padding: 12px 14px; }
+.plan b { display: block; }
+.plan span { display: block; color: var(--soft); font-size: 13px; margin-top: 2px; }
+.numtag {
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  color: var(--saffron);
+  font-size: 22px;
+}
+
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  background: #efe6d6;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.word { margin: 0 0 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.word b { display: block; }
+.word span { color: var(--soft); font-size: 14px; }
+
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  background: rgba(243, 236, 223, 0.94);
+  border-top: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+.nav button {
+  border: 0;
+  background: transparent;
+  min-height: 48px;
+  border-radius: 12px;
+  color: var(--soft);
+}
+.nav button.on { background: #fffaf3; color: var(--ink); font-weight: 650; }
+
+.linkish {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--soft);
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="nav" aria-label="Sections">
+  <button type="button" data-act="view" data-view="today">Today</button>
+  <button type="button" data-act="view" data-view="month">Month</button>
+  <button type="button" data-act="view" data-view="plates">Plates</button>
+</nav>
+<script id="data" type="application/json">{"plans":[{"id":"jeera-elaichi-mint","number":1,"group":"plate","name":"Jeera, elaichi and mint","waterName":"Jeera, elaichi, mint","motif":"mint","blurb":"Four days. Mid-morning, rose tea, the 4 o’clock water, and the 5 o’clock glass stay the same. Breakfast, lunch, and dinner change. Keep the days in this order.","cycleNote":"Day 4 is the low-salt day.","morning":{"title":"Early morning water","when":"Soak overnight, strain and drink in the morning","steps":["Soak ½ tsp jeera, 1 chhoti elaichi, and 3–4 mint leaves in 1 glass of water overnight.","Strain in the morning. Add 1 tsp amla and aloe vera juice, and drink it.","Eat 4 soaked almonds and 1 walnut."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["½ cucumber.","4–5 mint leaves.","5–6 coriander leaves.","½ small apple.","Blend with water.","Add a pinch of black salt and roasted jeera powder."]},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Oats with spinach","Ghiya stuffed roti"]},{"choices":["Curd","Mint chutney"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Apple or pear + lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["2 small oats rotis + lauki or tori sabji + ½ cup plain raita + salad + a small piece of amla pickle"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Rose tea + ½–1 tsp soaked pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"four","label":"Early morning water again","groups":[{"choices":["Repeat the early morning water."]}],"time":"4:00","at":960},{"id":"five","label":"Five o’clock","groups":[{"choices":["Green juice","Tea"]},{"choices":["Roasted makhana"]}],"time":"5:00–5:30","at":1020,"until":1050},{"id":"dinner","label":"Dinner","groups":[{"choices":["Clear vegetable soup + sautéed veggies"]}],"time":"6:30–7:00","at":1110,"until":1140,"note":"Take the salty dinner around 7:15 pm."},{"id":"late","label":"If you are hungry","groups":[{"choices":["Fruit chia pudding","Fruit yoghurt with chia seeds, ½ katori","Fruit + 2–3 soaked almonds"]}],"time":"After 8:00","at":1200,"note":"Only if you are hungry."}],"title":"Oats roti and clear soup"},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Veg poha with veggies","Suji veg stuffed cheela"]},{"choices":["Mint chutney"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Apple or pear + lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg pulao + mint raita","Lemon rice"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Rose tea + ½–1 tsp soaked pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"four","label":"Early morning water again","groups":[{"choices":["Repeat the early morning water."]}],"time":"4:00","at":960},{"id":"five","label":"Five o’clock","groups":[{"choices":["Green juice","Tea"]},{"choices":["Roasted makhana"]}],"time":"5:00–5:30","at":1020,"until":1050},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana chaat","Moong dal soup with lemon drops + salad"]}],"time":"6:30–7:00","at":1110,"until":1140,"note":"Take the salty dinner around 7:15 pm."},{"id":"late","label":"If you are hungry","groups":[{"choices":["Fruit chia pudding","Fruit yoghurt with chia seeds, ½ katori","Fruit + 2–3 soaked almonds"]}],"time":"After 8:00","at":1200,"note":"Only if you are hungry."}],"title":"Poha or cheela"},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jau veg stuffed cheela"]},{"choices":["Curd","Mint dip"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Apple or pear + lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jau roti + sabji + salad"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Rose tea + ½–1 tsp soaked pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"four","label":"Early morning water again","groups":[{"choices":["Repeat the early morning water."]}],"time":"4:00","at":960},{"id":"five","label":"Five o’clock","groups":[{"choices":["Green juice","Tea"]},{"choices":["Roasted makhana"]}],"time":"5:00–5:30","at":1020,"until":1050},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg kebab + mint chutney","Sabji + salad"]}],"time":"6:30–7:00","at":1110,"until":1140,"note":"Take the salty dinner around 7:15 pm."},{"id":"late","label":"If you are hungry","groups":[{"choices":["Fruit chia pudding","Fruit yoghurt with chia seeds, ½ katori","Fruit + 2–3 soaked almonds"]}],"time":"After 8:00","at":1200,"note":"Only if you are hungry."}],"title":"Jau cheela"},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Kiwi smoothie + 1 tsp pumpkin seeds"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Apple or pear + lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk daliya","Hung curd dressing sandwich with chilli flakes and oregano"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Rose tea + ½–1 tsp soaked pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"four","label":"Early morning water again","groups":[{"choices":["Repeat the early morning water."]}],"time":"4:00","at":960},{"id":"five","label":"Five o’clock","groups":[{"choices":["Green juice","Tea"]},{"choices":["Roasted makhana"]}],"time":"5:00–5:30","at":1020,"until":1050},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana custard","Sautéed veggies with chilli flakes and oregano"]}],"time":"6:30–7:00","at":1110,"until":1140},{"id":"late","label":"If you are hungry","groups":[{"choices":["Fruit chia pudding","Fruit yoghurt with chia seeds, ½ katori","Fruit + 2–3 soaked almonds"]}],"time":"After 8:00","at":1200,"note":"Only if you are hungry."}],"title":"Low salt","tags":["low-salt"]}]},{"id":"grilled-jowar","number":2,"group":"plate","name":"Grilled sandwich and jowar","waterName":"Same jeera water","motif":"bowl","blurb":"Six days on the same morning water and green juice as the first plate. Day 1 writes the afternoon drinks. The later days write breakfast, lunch, and dinner.","cycleNote":"Day 5 is the low-salt day.","morning":{"title":"Early morning water","when":"Soak overnight, strain and drink in the morning","steps":["Soak ½ tsp jeera, 1 chhoti elaichi, and 3–4 mint leaves in 1 glass of water overnight.","Strain in the morning. Add 1 tsp amla and aloe vera juice, and drink it.","Eat 4 soaked almonds and 1 walnut."],"carried":"Same early morning water as the jeera, elaichi, and mint plate."},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["½ cucumber.","4–5 mint leaves.","5–6 coriander leaves.","½ small apple.","Blend with water.","Add a pinch of black salt and roasted jeera powder."],"carried":"Same green juice as the first plate."},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Veg grilled sandwich + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Boiled rice"]},{"choices":["Moong dal, ½ katori","Masoor dal, ½ katori","Black channa, ½ katori"]},{"choices":["Salad"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Rose tea + 1 tsp soaked pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"four","label":"Early morning water again","groups":[{"choices":["Repeat the early morning water."]}],"time":"4:00","at":960},{"id":"five","label":"Five o’clock","groups":[{"choices":["Green juice","Tea"]},{"choices":["Roasted makhana"]}],"time":"5:00–5:30","at":1020,"until":1050},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana chaat + lemon coriander soup"]}]}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jowar veg stuffed cheela + mint dip","Jowar daliya with veggies"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jowar ghiya stuffed roti","Coriander onion stuffed roti"]},{"choices":["Curd","Mint raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Mixed veg tadka salad"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Vegetable oats with veggies","Berries curd smoothie + ½ tsp soaked sunflower seeds"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg oats appe","Oats masala idli"]},{"choices":["Chutney"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sabji + avocado cucumber salad","Roasted millet bhelpuri with chopped onion and tomato"]}]}]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Rice kanji","Suji veg stuffed cheela"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Sabji + salad + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + sautéed veggies","Grilled veggies"]}]}]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Kesar and elaichi milk + fruit"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Gud wala daliya","Bran stuffed roti, low salt, with chilli flakes and oregano"]},{"choices":["Raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Fruit yoghurt with chia seeds"]}]}],"title":"Low salt","tags":["low-salt"]},{"day":6,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jau ghiya stuffed roti"]},{"choices":["Curd","Lassi"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jau roti + ghiya sabji"]},{"choices":["Ghiya raita","Salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg kebab + mint dip","Makhana chaat"]}]}]}]},{"id":"cinnamon-dhaniya","number":3,"group":"plate","name":"Cinnamon and coriander","waterName":"Cinnamon, sabut dhaniya","motif":"cinnamon","blurb":"Five days. A new morning water, rose petal water through the day, and the cucumber apple juice.","cycleNote":"Day 4 is salt-free.","morning":{"title":"Early morning water","when":"Soak overnight, strain and drink in the morning","steps":["Soak a small piece of cinnamon and ½ tsp sabut dhaniya in 1 glass of water overnight.","Strain in the morning. Add 1 tsp amla and aloe vera juice, and drink it.","Eat 3–4 soaked almonds and 2–3 raisins."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["½ cucumber.","4–5 mint leaves.","5–6 coriander leaves.","½ small apple.","Blend with water.","Add a pinch of black salt and roasted jeera powder."],"carried":"The note says green juice and does not restate the blend. This is the cucumber and apple juice from the first plate."},"detox":{"title":"Rose petal water","when":"Through the day","steps":["Boil 50 rose petals (desi gulab), the seeds of 2 chhoti elaichi, and 1 tsp oregano in 6 glasses of water until the colour of the petals fades.","Strain, cool, and sip it through the day."]},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Idli + mint chutney"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Fruit","Salad"]},{"choices":["Lemon water with gond katira"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg biryani + curd","Lemon rice"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Rose tea + 1 tsp soaked sunflower seeds"]}],"time":"1 hour after lunch"},{"id":"dinner","label":"Dinner","groups":[{"choices":["Ghiya onion tomato soup"]},{"choices":["Bhelpuri","Grilled veggies"]}]}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Avocado toast","Tea + toast"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Wheat pav + bhaji","Bran roti + sabji + lassi"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg kebab + mint chutney"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jowar daliya with veggies"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jowar coriander onion stuffed roti + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana chaat + sabji","Veg soup"]}]}]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Berries smoothie + 1 tsp soaked pumpkin seeds"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk oats","Veg oats stuffed cheela with chilli flakes and oregano"]},{"choices":["Raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana custard"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Besan veg stuffed cheela + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Missi roti + sabji + salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Lemon coriander onion + sautéed veggies"]}]}]}]},{"id":"jeera-saunf","number":4,"group":"repeat","name":"Jeera and saunf","waterName":"Jeera, saunf, wheatgrass","motif":"glass","blurb":"The note says to follow this plate for 5 days. Breakfast, lunch, and dinner are the same on each of those days. On this calendar the five days repeat through the month.","cycleNote":"Green juice comes 20 minutes after the morning water.","morning":{"title":"Early morning water","when":"Soak overnight, strain and drink in the morning","steps":["Soak ½ tsp jeera and ½ tsp saunf in 1 glass of water overnight.","Strain in the morning. Add 1 tsp amla and aloe vera juice, plus ½ tsp wheatgrass juice, and drink it.","Eat 4 soaked almonds and 1 walnut."]},"juice":{"title":"Green juice","when":"20 minutes after the morning water","steps":["½ cucumber.","4–5 mint leaves.","5–6 coriander leaves.","½ small apple.","Blend with water.","Add a pinch of black salt and roasted jeera powder."],"carried":"The note says green juice and does not restate the blend. This is the cucumber and apple juice from the first plate."},"detox":{"title":"Rose petal water","when":"Through the day","steps":["Boil 50 rose petals (desi gulab), the seeds of 2 chhoti elaichi, and 1 tsp oregano in 6 glasses of water until the colour of the petals fades.","Strain, cool, and sip it through the day."],"carried":"Same rose petal water as the cinnamon plate."},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Milk + 2 tsp oats"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Apple + peppermint tea"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg sandwich"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Rose tea + roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + sautéed veggies","Makhana chaat","Ghiya sabji + salad"]}]}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Milk + 2 tsp oats"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Apple + peppermint tea"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg sandwich"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Rose tea + roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + sautéed veggies","Makhana chaat","Ghiya sabji + salad"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Milk + 2 tsp oats"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Apple + peppermint tea"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg sandwich"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Rose tea + roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + sautéed veggies","Makhana chaat","Ghiya sabji + salad"]}]}]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Milk + 2 tsp oats"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Apple + peppermint tea"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg sandwich"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Rose tea + roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + sautéed veggies","Makhana chaat","Ghiya sabji + salad"]}]}]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Milk + 2 tsp oats"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Apple + peppermint tea"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg sandwich"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Rose tea + roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + sautéed veggies","Makhana chaat","Ghiya sabji + salad"]}]}]}]},{"id":"jau-guava","number":5,"group":"plate","name":"Barley water and guava juice","waterName":"Jau, jeera, wheatgrass","motif":"apple","blurb":"Seven days. The morning water changes to jau, and the juice is palak or moringa with guava. Apple cinnamon water runs through the day.","cycleNote":"Day 3 is salt-free. Day 6 is low salt.","morning":{"title":"Early morning water","when":"Soak overnight, strain and drink in the morning","steps":["Soak 1 tsp jau and ½ tsp jeera in 1 glass of water overnight.","Strain in the morning. Add 1 tsp amla and aloe vera juice, plus ½ tsp wheatgrass juice, and drink it.","Eat 4 soaked almonds and 1 walnut."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["1 cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava.","Blend with water and drink."]},"detox":{"title":"Apple cinnamon water","when":"Through the day, in two fills","steps":["Soak 1 apple and 1 cinnamon stick in a jug of water overnight.","Strain into another jug and drink it till noon.","Fill the apple cinnamon water again, and drink that from noon till night."]},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Tea + toast"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Fruit + lemon water with gond katira"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Baked avocado + soup","Mixed veg tadka salad"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Hibiscus tea with roasted jeera powder and lemon"]}],"time":"1 hour after lunch"},{"id":"dinner","label":"Dinner","groups":[{"choices":["Fruit yoghurt with chia seeds"]}]}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["French toast"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Thin crust pizza with veggies"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Caprese salad"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Kesar and elaichi milk + fruit"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Gud wala daliya","Wheat sweet pancake","Rice wali kheer"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Fruit + soaked nuts"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Veg burrito"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Boiled rice"]},{"choices":["Rajma","Kadhi","Black channa"]},{"choices":["Salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana chaat"]}]}]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jau coriander onion stuffed roti + curd"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jau roti"]},{"choices":["Bhindi sabji","Mix veg sabji"]},{"choices":["Raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup","Veg kebab + mint dip"]}]}]},{"day":6,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Chia seed pudding"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Baked potatoes"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Chia seed pudding"]}]}],"title":"Low salt","tags":["low-salt"],"note":"Breakfast and dinner are both chia seed pudding."},{"day":7,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Moong dal cheela with chutney","Moong dal salad"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Baked tomatoes stuffed with veggies"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Lemon coriander soup","Millet bhelpuri"]}]}]}]},{"id":"ghiya-detox","number":6,"group":"detox","name":"Three-day ghiya detox","waterName":"Same jau water","motif":"gourd","blurb":"Three days. Morning water, green juice, and apple cinnamon water stay the same as the barley and guava plate. The meals are built around ghiya, then a lighter second and third day.","cycleNote":"Day 3 asks for no salt on the cheela.","morning":{"title":"Early morning water","when":"Soak overnight, strain and drink in the morning","steps":["Soak 1 tsp jau and ½ tsp jeera in 1 glass of water overnight.","Strain in the morning. Add 1 tsp amla and aloe vera juice, plus ½ tsp wheatgrass juice, and drink it.","Eat 4 soaked almonds and 1 walnut."],"carried":"Same early morning water as the barley and guava plate."},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["1 cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava.","Blend with water and drink."],"carried":"Same palak and guava juice as the barley plate."},"detox":{"title":"Apple cinnamon water","when":"Through the day, in two fills","steps":["Soak 1 apple and 1 cinnamon stick in a jug of water overnight.","Strain into another jug and drink it till noon.","Fill the apple cinnamon water again, and drink that from noon till night."],"carried":"Same apple cinnamon water as the barley plate."},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Ghiya jeera raita"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Ghiya sabzi with oats"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Ghiya tomato soup"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Ghiya raita"]}]}],"title":"Ghiya day"},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Pear + 1 tsp soaked sunflower seeds"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Nutrela chaat"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Lemon coriander soup","Bhelpuri"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Banana","Pear"]},{"choices":["Milk"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk oats","Veg oats stuffed cheela, no salt, with chilli flakes and oregano"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana custard"]}]}],"title":"No salt at lunch","tags":["salt-free"]}]},{"id":"jeera-mint-wheatgrass","number":7,"group":"plate","name":"Jeera, elaichi and wheatgrass","waterName":"Jeera, elaichi, mint","motif":"leaf","blurb":"Six days. The soak is jeera, elaichi, and mint again, with wheatgrass in the morning glass, and rose petal water through the day.","cycleNote":"Day 4 is salt-free. Day 6 adds mint tea in the evening.","morning":{"title":"Early morning water","when":"Soak overnight, strain and drink in the morning","steps":["Soak ½ tsp jeera, a small elaichi, and 3–4 mint leaves in 1 glass of water overnight.","Strain in the morning. Add 1 tsp amla and aloe vera juice, and wheatgrass juice, and drink it.","Eat 2 soaked raisins and 2 almonds."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["1 cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava.","Blend with water and drink."],"carried":"The note says green juice and does not restate the blend. This is the palak and guava juice from the barley plate."},"detox":{"title":"Rose petal water","when":"Through the day","steps":["Boil 50 rose petals (desi gulab), the seeds of 2 chhoti elaichi, and 1 tsp oregano in 6 glasses of water until the colour of the petals fades.","Strain, cool, and sip it through the day."],"carried":"Same rose petal water: 50 desi gulab petals, 2 elaichi, and oregano."},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Veg poha with veggies + mint dip"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Fruit + lemon water with gond katira"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg pulao"]},{"choices":["Cucumber onion raita","Mint raita"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Hibiscus tea + roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + sautéed veggies","Grilled veggies"]}]}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Bran coriander onion stuffed roti + curd","Veg daliya with veggies"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Bran roti + sabji"]},{"choices":["Salad","Raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana chaat"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jowar veg stuffed cheela + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jowar roti + sabji + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Bhelpuri","Veg kebab + mint dip"]}]}]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Fruit + coconut water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Oats stuffed roti + curd","Oats stuffed roti + raita","Milk oats"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Fruit chia pudding"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Besan veg stuffed cheela + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Missi roti + sabji + salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Lemon coriander soup + bhelpuri"]}]}]},{"day":6,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jau coriander onion stuffed roti","Jau ghiya stuffed roti"]},{"choices":["Curd"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jau roti + sabji + salad"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Mint tea + roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sautéed veggies","Milk + fruit"]}]}]}]},{"id":"dhaniya-five","number":8,"group":"plate","name":"Salt-free day, then five days","waterName":"Dhaniya, cinnamon, wheatgrass","motif":"cinnamon","blurb":"Day 1 is salt-free and stands on its own. Days 2 to 6 are the five-day plate the note says to follow, with the same meals each of those days.","cycleNote":"Ginger, mint, and dalchini water, finished with green tea, runs through the day.","morning":{"title":"Early morning water","when":"Soak overnight, strain and drink in the morning","steps":["Soak ½ tsp sabut dhaniya and a small piece of cinnamon in 1 glass of water overnight.","Strain in the morning. Add 1 tsp aloe vera, amla, and wheatgrass juice, and drink it.","Eat 4 soaked almonds and 1 walnut."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["1 cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava.","Blend with water and drink."],"carried":"The note says green juice and does not restate the blend. This is the palak and guava juice from the barley plate."},"detox":{"title":"Ginger mint tea water","when":"Through the day","steps":["In 1 litre of water, add ½ inch chopped ginger, 20–25 mint leaves, and 1 tsp dalchini powder.","Boil for 8–10 minutes. Turn off the gas and wait 2–3 minutes.","Add 1 tbsp loose green tea leaves, or 3 teabags, and steep for 5 minutes.","Strain and sip through the day."]},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Fruit yoghurt with chia seeds","Fruit chia pudding"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Gud wala daliya","Kapli coriander onion stuffed roti, no salt, with chilli flakes and oregano"]},{"choices":["Raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana custard"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Beaten curd, 1 bowl, with 1 tsp chia seeds","Veg grilled sandwich + mint dip"]}]},{"id":"midday","label":"Midday","groups":[{"choices":["Lassi","Fruit + hibiscus tea"]}],"time":"12:00","at":720},{"id":"lunch","label":"Lunch","groups":[{"choices":["Moong dal sprout","Ghiya sabji + bran roti + salad"]}]},{"id":"afternoon","label":"Afternoon","groups":[{"choices":["Hibiscus tea with lemon and roasted jeera powder + 1 tsp soaked pumpkin seeds"]}],"time":"4:30","at":990},{"id":"soup","label":"Soup","groups":[{"choices":["Soup"]}],"time":"6:00","at":1080},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sautéed veggies","Makhana chaat"]}]}],"title":"Five-day plate","note":"Same meals on days 2 to 6."},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Beaten curd, 1 bowl, with 1 tsp chia seeds","Veg grilled sandwich + mint dip"]}]},{"id":"midday","label":"Midday","groups":[{"choices":["Lassi","Fruit + hibiscus tea"]}],"time":"12:00","at":720},{"id":"lunch","label":"Lunch","groups":[{"choices":["Moong dal sprout","Ghiya sabji + bran roti + salad"]}]},{"id":"afternoon","label":"Afternoon","groups":[{"choices":["Hibiscus tea with lemon and roasted jeera powder + 1 tsp soaked pumpkin seeds"]}],"time":"4:30","at":990},{"id":"soup","label":"Soup","groups":[{"choices":["Soup"]}],"time":"6:00","at":1080},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sautéed veggies","Makhana chaat"]}]}],"title":"Five-day plate","note":"Same meals on days 2 to 6."},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Beaten curd, 1 bowl, with 1 tsp chia seeds","Veg grilled sandwich + mint dip"]}]},{"id":"midday","label":"Midday","groups":[{"choices":["Lassi","Fruit + hibiscus tea"]}],"time":"12:00","at":720},{"id":"lunch","label":"Lunch","groups":[{"choices":["Moong dal sprout","Ghiya sabji + bran roti + salad"]}]},{"id":"afternoon","label":"Afternoon","groups":[{"choices":["Hibiscus tea with lemon and roasted jeera powder + 1 tsp soaked pumpkin seeds"]}],"time":"4:30","at":990},{"id":"soup","label":"Soup","groups":[{"choices":["Soup"]}],"time":"6:00","at":1080},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sautéed veggies","Makhana chaat"]}]}],"title":"Five-day plate","note":"Same meals on days 2 to 6."},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Beaten curd, 1 bowl, with 1 tsp chia seeds","Veg grilled sandwich + mint dip"]}]},{"id":"midday","label":"Midday","groups":[{"choices":["Lassi","Fruit + hibiscus tea"]}],"time":"12:00","at":720},{"id":"lunch","label":"Lunch","groups":[{"choices":["Moong dal sprout","Ghiya sabji + bran roti + salad"]}]},{"id":"afternoon","label":"Afternoon","groups":[{"choices":["Hibiscus tea with lemon and roasted jeera powder + 1 tsp soaked pumpkin seeds"]}],"time":"4:30","at":990},{"id":"soup","label":"Soup","groups":[{"choices":["Soup"]}],"time":"6:00","at":1080},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sautéed veggies","Makhana chaat"]}]}],"title":"Five-day plate","note":"Same meals on days 2 to 6."},{"day":6,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Beaten curd, 1 bowl, with 1 tsp chia seeds","Veg grilled sandwich + mint dip"]}]},{"id":"midday","label":"Midday","groups":[{"choices":["Lassi","Fruit + hibiscus tea"]}],"time":"12:00","at":720},{"id":"lunch","label":"Lunch","groups":[{"choices":["Moong dal sprout","Ghiya sabji + bran roti + salad"]}]},{"id":"afternoon","label":"Afternoon","groups":[{"choices":["Hibiscus tea with lemon and roasted jeera powder + 1 tsp soaked pumpkin seeds"]}],"time":"4:30","at":990},{"id":"soup","label":"Soup","groups":[{"choices":["Soup"]}],"time":"6:00","at":1080},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sautéed veggies","Makhana chaat"]}]}],"title":"Five-day plate","note":"Same meals on days 2 to 6."}]},{"id":"herbal-afternoons","number":9,"group":"plate","name":"Herbal tea afternoons","waterName":"Same dhaniya water","motif":"leaf","blurb":"Five days. Morning water and green juice stay with the dhaniya and cinnamon plate. A second bottle of jeera water starts after lunch.","cycleNote":"Day 4 is salt-free.","morning":{"title":"Early morning water","when":"Soak overnight, strain and drink in the morning","steps":["Soak ½ tsp sabut dhaniya and a small piece of cinnamon in 1 glass of water overnight.","Strain in the morning. Add 1 tsp aloe vera, amla, and wheatgrass juice, and drink it.","Eat 4 soaked almonds and 1 walnut."],"carried":"Same early morning water as the dhaniya and cinnamon plate."},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["1 cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava.","Blend with water and drink."],"carried":"Same green juice as the dhaniya plate: palak or moringa, mint, cucumber, and guava."},"detox":{"title":"Jeera pepper water","when":"One bottle by afternoon, a second bottle after lunch","steps":["Soak ½ tsp jeera, 1 black pepper, and ½ tsp sabut dhania in 1 litre of water overnight. Or boil it in the morning, then strain.","Drink it through the day and finish by afternoon.","Soak another bottle in the morning and start it after lunch, through till night."]},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jau veg stuffed cheela","Jau daliya with veggies"]},{"choices":["Mint dip"]}]},{"id":"mid","label":"Mid-meal","groups":[{"choices":["Fruit + herbal tea"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jau roti + sabji + salad"]}]},{"id":"afternoon","label":"Afternoon","groups":[{"choices":["Herbal tea with roasted jeera powder and lemon"]}],"time":"3:30","at":930},{"id":"five","label":"Early morning water again","groups":[{"choices":["Repeat the early morning water."]}],"time":"5:30","at":1050},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg kebab + mint dip"]}]}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Avocado toast","Veg daliya with veggies"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Bran roti + sabji + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup","Lentil soup, with mushroom in the sautéed veggies"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Idli + chutney"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg biryani + curd","Lemon rice"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana chaat"]}]}]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Fruit + coconut water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Gud wala daliya","Wheat sweet pancake","Hung curd dressing sandwich with chilli flakes and oregano"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Fruit + roasted makhana","Hot coffee + plain brownie"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Veg sandwich + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Boiled rice"]},{"choices":["Black channa","Moong dal","Kadhi"]},{"choices":["Salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Lemon coriander soup + bhelpuri"]}]}]}]},{"id":"lukewarm-jeera","number":10,"group":"plate","name":"Lukewarm jeera water","waterName":"Jeera, sabut dhaniya","motif":"glass","blurb":"Five days. The morning water is strained and taken lukewarm, with almonds and a walnut, and without amla in the glass. Day 4 is a banana detox day.","cycleNote":"No separate green juice is written for the morning on this plate.","morning":{"title":"Early morning water","when":"Soak overnight, strain, and drink it lukewarm","steps":["Soak 1 tsp jeera and ½ tsp sabut dhaniya in 1 glass of water overnight.","Strain it and take it lukewarm in the morning.","Eat 4 soaked almonds and 1 walnut."]},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Oats cooked in half milk and half water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Oats roti + sabji + salad"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Herbal tea with lemon and roasted jeera powder"]}],"time":"1 hour after lunch"},{"id":"dinner","label":"Dinner","groups":[{"choices":["Soup + steamed veg"]}],"time":"6:30","at":1110},{"id":"late","label":"If you are hungry","groups":[{"choices":["Fruit from the allowed list"]}],"time":"Around 8:00","at":1200,"note":"Only if you are hungry."}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Black coffee with a pinch of turmeric + 1 toasted bread"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Green veg + wheat bran atta roti + salad"]}]},{"id":"early-evening","label":"Early evening","groups":[{"choices":["Lemon water + roasted millets mix"]}],"time":"6:30","at":1110},{"id":"dinner","label":"Dinner","groups":[{"choices":["Milk"]}],"time":"8:00–8:30","at":1200,"until":1230}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Poha + curd"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Boiled rice pulao","Poha with curd"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Soup and sautéed veg"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Fruit","Fruit smoothie"]}]}]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["1–2 bananas and 150 ml milk","Banana smoothie"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Two bananas and milk","Tomato salt-free sandwich, 2 whole wheat bread slices"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["1–2 bananas and milk"]}]}],"title":"Detox day","tags":["detox"]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Sandwich"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Salad, no salt"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Moong dal + boiled rice and salad","Idli and sambar","Plain dosa with sambar"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Green juice"]}]},{"id":"early-dinner","label":"Early dinner","groups":[{"choices":["Salad","Steamed veg","Makhana chaat"]}],"time":"6:30","at":1110},{"id":"dinner","label":"Dinner","groups":[{"choices":["Fruit + black coffee","Fruit smoothie with chia seeds","Fruit + rose tea"]}]}]}]},{"id":"palak-guava","number":11,"group":"plate","name":"Spinach and guava juice","waterName":"Jeera, elaichi, dhaniya","motif":"leaf","blurb":"Five days. The juice is written out again: palak or moringa, mint, cucumber, and guava. Apple cinnamon water through the day.","cycleNote":"Day 3 is salt-free.","morning":{"title":"Early morning water","when":"Soak overnight, strain, lukewarm, then the juices","steps":["Soak 1 tsp jeera, a small elaichi, and ½ tsp sabut dhaniya in 1 glass of water overnight.","Strain it and lukewarm it in the morning.","Add 1 tsp amla, aloe vera, and wheatgrass juice, and drink it.","Eat 2–3 soaked raisins and 2 almonds."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["1 cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava.","Blend with water and drink."]},"detox":{"title":"Apple cinnamon water","when":"Through the day, in two fills","steps":["Soak 1 apple and 1 cinnamon stick in a jug of water overnight.","Strain into another jug and drink it till noon.","Fill the apple cinnamon water again, and drink that from noon till night."],"carried":"Same apple cinnamon water: one fill till noon, then fill it again till night."},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jowar veg stuffed cheela"]},{"choices":["Mint dip","Curd"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jowar roti + sabji + raita"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Hibiscus tea with roasted jeera powder and lemon"]}],"time":"1 hour after lunch"},{"id":"dinner","label":"Dinner","groups":[{"choices":["Vegetable soup + salad","Makhana chaat"]}]}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Suji veg stuffed cheela + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Sabji + salad + cucumber onion raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sautéed veggies","Fruit + kesar and elaichi milk"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Apple curd smoothie + chia seeds","Apple slush + chia seeds"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Lemon water with gond katira"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk oats, with nuts and seeds","Veg oats stuffed cheela with all spices, no salt, + curd"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Coffee + roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Fruit chia pudding","Makhana custard"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Avocado toast","Veg grilled sandwich + mint chutney"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Bran roti"]},{"choices":["Ghiya sabji","Soya bean"]},{"choices":["Salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Soup + mushroom tikka with veggies","Salad"]}]}]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Oats methi stuffed roti","Coriander onion stuffed roti"]},{"choices":["Curd"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Vegetable oats","Oats roti + sabji + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg kebab + mint dip"]}]}]}]},{"id":"curry-leaf","number":12,"group":"plate","name":"Curry leaf water","waterName":"Curry leaves, sabut dhaniya","motif":"leaf","blurb":"Six days. Days 3 and 5 share one plate. Days 4 and 6 share another. Apple cinnamon water through the day.","cycleNote":"The morning glass has amla, aloe, soaked almonds, and melon seeds.","morning":{"title":"Early morning water","when":"Soak overnight, strain, and drink it lukewarm","steps":["Soak 2–3 curry leaves and ½ tsp sabut dhaniya in 1 glass of water overnight.","Strain it and lukewarm it in the morning.","Add 1 tsp amla and aloe vera juice, and drink it.","Eat 2–3 soaked almonds and 1 tsp soaked melon seeds."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["1 cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava.","Blend with water and drink."],"carried":"The note says green juice and does not restate the blend. This is the palak and guava juice written on the previous plate."},"detox":{"title":"Apple cinnamon water","when":"Through the day, in two fills","steps":["Soak 1 apple and 1 cinnamon stick in a jug of water overnight.","Strain into another jug and drink it till noon.","Fill the apple cinnamon water again, and drink that from noon till night."],"carried":"Same apple cinnamon water."},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Milk with 2 tsp wheat flakes, chopped apple, and 1 tsp soaked chia seeds"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Bran roti with green beans"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Milk and fruit"]}]}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Apple and hot milk + almonds + 1 munchy cracker biscuit"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Slim tea"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["2 slices veg sandwich"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Bhel and tea"]}],"time":"7:00","at":1140},{"id":"night","label":"Night","groups":[{"choices":["Hot haldi milk and apple"]}],"time":"9:00","at":1260}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Onion tomato sandwich + tea"]}]},{"id":"late-morning","label":"Late morning","groups":[{"choices":["Herbal tea with lemon and roasted jeera water + 2 tsp mixed seeds"]}],"time":"11:30–12:00","at":690,"until":720},{"id":"lunch","label":"Lunch","groups":[{"choices":["1 bran chapati, with 1 tsp isabgol kneaded into the dough, + vegetables from the allowed list + curd"]}],"time":"2:00","at":840},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Mix 1 tsp ajwain, 1 tsp shakkar, and ½ tsp saunf. Take ½ tsp of that mixture with slim tea."]}],"time":"30 minutes after lunch"},{"id":"four","label":"Early morning water again","groups":[{"choices":["Repeat the morning water."]}],"time":"4:00","at":960},{"id":"juice","label":"Veg juice","groups":[{"choices":["Veg juice with chia seeds"]}],"time":"4:30","at":990},{"id":"evening","label":"Evening","groups":[{"choices":["Milk + fruit"]}],"time":"7:30","at":1170}],"title":"With Day 5","note":"The note writes Day 3 and Day 5 as one plate."},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Mixed fruit salad: papaya, pineapple, and apple"]}]},{"id":"tea","label":"Tea","groups":[{"choices":["Tea"]}],"time":"10 minutes after breakfast"},{"id":"lunch","label":"Lunch","groups":[{"choices":["Bran roti with green beans"]}],"note":"Same lunch as Day 1."},{"id":"evening","label":"Evening","groups":[{"choices":["Soup + 1 oats biscuit"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sautéed veg"]}]}],"title":"With Day 6","note":"The note writes Day 4 and Day 6 as one plate. Lunch matches Day 1."},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Onion tomato sandwich + tea"]}]},{"id":"late-morning","label":"Late morning","groups":[{"choices":["Herbal tea with lemon and roasted jeera water + 2 tsp mixed seeds"]}],"time":"11:30–12:00","at":690,"until":720},{"id":"lunch","label":"Lunch","groups":[{"choices":["1 bran chapati, with 1 tsp isabgol kneaded into the dough, + vegetables from the allowed list + curd"]}],"time":"2:00","at":840},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Mix 1 tsp ajwain, 1 tsp shakkar, and ½ tsp saunf. Take ½ tsp of that mixture with slim tea."]}],"time":"30 minutes after lunch"},{"id":"four","label":"Early morning water again","groups":[{"choices":["Repeat the morning water."]}],"time":"4:00","at":960},{"id":"juice","label":"Veg juice","groups":[{"choices":["Veg juice with chia seeds"]}],"time":"4:30","at":990},{"id":"evening","label":"Evening","groups":[{"choices":["Milk + fruit"]}],"time":"7:30","at":1170}],"title":"With Day 3","note":"The note writes Day 3 and Day 5 as one plate."},{"day":6,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Mixed fruit salad: papaya, pineapple, and apple"]}]},{"id":"tea","label":"Tea","groups":[{"choices":["Tea"]}],"time":"10 minutes after breakfast"},{"id":"lunch","label":"Lunch","groups":[{"choices":["Bran roti with green beans"]}],"note":"Same lunch as Day 1."},{"id":"evening","label":"Evening","groups":[{"choices":["Soup + 1 oats biscuit"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Sautéed veg"]}]}],"title":"With Day 4","note":"The note writes Day 4 and Day 6 as one plate. Lunch matches Day 1."}]},{"id":"jau-melon","number":13,"group":"plate","name":"Barley and melon seeds","waterName":"Jau, jeera, melon seeds","motif":"barley","blurb":"Six days. The juice changes: half a cup of palak or moringa, cucumber, and guava or apple. Ginger ajwain water in a flask.","cycleNote":"Day 1 and Day 5 are salt-free.","morning":{"title":"Early morning water","when":"Soak overnight, strain, and drink it lukewarm","steps":["Soak 1 tsp jau and ½ tsp jeera in 1 glass of water overnight.","Strain it and lukewarm it in the morning.","Add 1 tsp amla and aloe vera juice, and drink it.","Eat 2–3 soaked raisins, 2 almonds, and 1 tsp soaked melon seeds."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["½ cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava or 1 apple.","Blend with water and drink.","You can use ¼ tsp moringa powder instead of moringa leaves."]},"detox":{"title":"Ginger ajwain flask","when":"Finish by night","steps":["Boil 1 litre of water and pour it into a flask.","Add 2–3 thin slices of ginger, ½ tsp ajwain, ½ tsp saunf, 3 black peppercorns, and 6–7 mint leaves.","Let it stand for 1 hour. Strain, drink, and finish by night."]},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Milk + fruit"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk oats","Gud wala chawal","Milk with muesli"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Hibiscus tea","Lemon jeera tea"]}],"time":"1 hour after lunch"},{"id":"dinner","label":"Dinner","groups":[{"choices":["Coffee + plain brownie","Roasted makhana"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jau daliya with veggies + mint chutney"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jau roti"]},{"choices":["Soya bean","Mushroom"]},{"choices":["Salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Roasted millet bhelpuri"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Veg oats stuffed cheela + curd"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg oats stuffed cheela"]},{"choices":["Raita","Mint dip"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Ghiya onion tomato soup + salad"]}]}]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Veg poha with veggies + mint chutney"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Sabji + salad + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana chaat","Veg kebab + mint dip"]}]}]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Banana curd smoothie","Banana + milk"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Wheat sweet pancake","Bran stuffed roti, no salt, + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Banana + 1 oats cookie"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":6,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Tea + toast"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Plain dosa","Boiled rice + sambar + salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup"]}]}]}]},{"id":"karva-ahoi","number":14,"group":"festival","name":"Karva and Ahoi","waterName":"Sargi, then six days","motif":"diya","blurb":"The fasting day, then five ordinary days. Use this plate on Karva Chauth or Ahoi Ashtami, not as the everyday month unless that is the plan you are on.","cycleNote":"Day 1 is the vrat. Day 5 is salt-free.","days":[{"day":1,"slots":[{"id":"sargi","label":"Sargi","groups":[{"choices":["Gobhi stuffed roti + curd"]}]},{"id":"after-sargi","label":"Just after sargi","groups":[{"choices":["5 almonds + 1 walnut + 2 raisins + 1 cup or ½ glass anaar juice, diluted with water so it is not too sweet"]}],"time":"5 minutes after sargi","note":"Taste a spoon of vermicelli kheer."},{"id":"fast","label":"Through the fast","groups":[{"choices":["Coconut water","Tea + almonds","Apple juice diluted with water"]}],"note":"For the evening, while the fast is still on."},{"id":"break","label":"Breaking the fast","groups":[{"choices":["1 glass kachhi lassi + 2 khajur"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Chapati, any","Oats atta"]},{"choices":["Veg + salad"]}]},{"id":"after-dinner","label":"After dinner","groups":[{"choices":["1 tsp trifala powder with lukewarm water","Slim tea","Matcha tea","Green coffee"]}],"time":"30 minutes after dinner"}],"title":"Vrat","tags":["vrat"]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jau veg stuffed cheela + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jau roti + sabji + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana chaat"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Tea","Coffee"]},{"choices":["Toast"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg poha","Veg pulao + cucumber onion raita","Makki ki roti + saag"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup","Mixed veg tadka salad"]}]}]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Vegetable oats with veggies + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Oats spinach stuffed roti","Coriander onion stuffed roti"]},{"choices":["Curd","Raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg kebab + mint dip"]}]}]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Apple and anaar raita","Apple + milk"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Gud wala daliya","Milk with muesli","Wheat sweet pancake"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana kheer"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":6,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Veg grilled sandwich + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Plain dosa","Boiled rice + sambar","Rajma","Matar paneer + salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Ghiya onion tomato soup"]}]}]}]},{"id":"oats-brinjal","number":15,"group":"repeat","name":"Oats plate and brinjal water","waterName":"Cinnamon, sabut dhaniya","motif":"bowl","blurb":"The note says to follow this plate for 5 days. The meals stay the same. Brinjal and lemon water sits for 3 hours, then you drink it through the day.","cycleNote":"On this calendar those five days repeat, and the 1st of next month is Day 1.","morning":{"title":"Early morning water","when":"Soak overnight, strain, and drink it lukewarm","steps":["Soak a small piece of cinnamon and ½ tsp sabut dhaniya in 1 glass of water overnight.","Strain it and lukewarm it in the morning.","Add 1 tsp amla and aloe vera juice, and drink it.","Eat 1 tsp soaked melon seeds and 2–3 raisins."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["½ cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava or 1 apple.","Blend with water and drink.","You can use ¼ tsp moringa powder instead of moringa leaves."],"carried":"The note says green juice and does not restate the blend. This is the half-cup palak juice, with guava or apple."},"detox":{"title":"Brinjal lemon water","when":"Through the day","steps":["Cut 1 small brinjal, or ½ a big one, into slices in a jug of water.","Add 1 big lemon, sliced. Keep it aside for 3 hours.","Strain and drink it through the day."]},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Vegetable oats with veggies + mint dip","Oats spinach stuffed roti + curd","Methi stuffed roti + curd"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Fruit","Salad"]},{"choices":["Lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk oats with chopped fruit and soaked nuts","Sabji + salad + raita"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Herbal tea with roasted jeera powder and lemon","Dispersible slim tea + 1 tsp pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"evening","label":"Evening","groups":[{"choices":["Roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup","Lemon coriander soup + makhana chaat","Veg kebab + mint dip"]}]},{"id":"night","label":"Night","groups":[{"choices":["Herbal tea"]}],"time":"9:00–9:30","at":1260,"until":1290}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Vegetable oats with veggies + mint dip","Oats spinach stuffed roti + curd","Methi stuffed roti + curd"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Fruit","Salad"]},{"choices":["Lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk oats with chopped fruit and soaked nuts","Sabji + salad + raita"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Herbal tea with roasted jeera powder and lemon","Dispersible slim tea + 1 tsp pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"evening","label":"Evening","groups":[{"choices":["Roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup","Lemon coriander soup + makhana chaat","Veg kebab + mint dip"]}]},{"id":"night","label":"Night","groups":[{"choices":["Herbal tea"]}],"time":"9:00–9:30","at":1260,"until":1290}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Vegetable oats with veggies + mint dip","Oats spinach stuffed roti + curd","Methi stuffed roti + curd"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Fruit","Salad"]},{"choices":["Lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk oats with chopped fruit and soaked nuts","Sabji + salad + raita"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Herbal tea with roasted jeera powder and lemon","Dispersible slim tea + 1 tsp pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"evening","label":"Evening","groups":[{"choices":["Roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup","Lemon coriander soup + makhana chaat","Veg kebab + mint dip"]}]},{"id":"night","label":"Night","groups":[{"choices":["Herbal tea"]}],"time":"9:00–9:30","at":1260,"until":1290}]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Vegetable oats with veggies + mint dip","Oats spinach stuffed roti + curd","Methi stuffed roti + curd"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Fruit","Salad"]},{"choices":["Lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk oats with chopped fruit and soaked nuts","Sabji + salad + raita"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Herbal tea with roasted jeera powder and lemon","Dispersible slim tea + 1 tsp pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"evening","label":"Evening","groups":[{"choices":["Roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup","Lemon coriander soup + makhana chaat","Veg kebab + mint dip"]}]},{"id":"night","label":"Night","groups":[{"choices":["Herbal tea"]}],"time":"9:00–9:30","at":1260,"until":1290}]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Vegetable oats with veggies + mint dip","Oats spinach stuffed roti + curd","Methi stuffed roti + curd"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Fruit","Salad"]},{"choices":["Lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Milk oats with chopped fruit and soaked nuts","Sabji + salad + raita"]}]},{"id":"after-lunch","label":"After lunch","groups":[{"choices":["Herbal tea with roasted jeera powder and lemon","Dispersible slim tea + 1 tsp pumpkin seeds"]}],"time":"1 hour after lunch"},{"id":"evening","label":"Evening","groups":[{"choices":["Roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup","Lemon coriander soup + makhana chaat","Veg kebab + mint dip"]}]},{"id":"night","label":"Night","groups":[{"choices":["Herbal tea"]}],"time":"9:00–9:30","at":1260,"until":1290}]}]},{"id":"elaichi-water","number":16,"group":"plate","name":"Elaichi water","waterName":"Elaichi, sabut dhaniya","motif":"nuts","blurb":"Five days. The morning glass is elaichi and sabut dhaniya, lukewarm, with melon seeds. No amla is written in this glass.","cycleNote":"Day 3 is salt-free. The flask water is ginger, ajwain, saunf, pepper, and mint.","morning":{"title":"Early morning water","when":"Soak overnight, strain, and drink it lukewarm","steps":["Soak a small elaichi and ½ tsp sabut dhaniya in 1 glass of water overnight.","Strain it and lukewarm it in the morning, and drink it.","Eat 1 tsp melon seeds."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["½ cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava or 1 apple.","Blend with water and drink.","You can use ¼ tsp moringa powder instead of moringa leaves."],"carried":"The note says green juice and does not restate the blend. This is the half-cup palak juice, with guava or apple."},"detox":{"title":"Ginger ajwain flask","when":"Finish by night","steps":["Boil 1 litre of water and pour it into a flask.","Add 2–3 thin slices of ginger, ½ tsp ajwain, ½ tsp saunf, 3 black peppercorns, and 6–7 mint leaves.","Let it stand for 1 hour. Strain, drink, and finish by night."],"carried":"Same ginger, ajwain, saunf, pepper, and mint flask."},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Vegetable oats + mint dip"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg oats stuffed cheela"]},{"choices":["Sabji","Mint dip"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Herbal tea + roasted makhana"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg kebab + mint dip"]}]}]},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Makki mooli stuffed roti","Gobhi stuffed roti"]},{"choices":["Tea"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Sabji + salad + mint raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Ghiya onion tomato soup + makhana chaat"]}]}]},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Fruit chia pudding","Haldi milk + fruit"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Rice wali kheer","Hung curd dressing sandwich with chilli flakes and oregano, no salt"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Makhana kheer"]}]}],"title":"Salt-free","tags":["salt-free"]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Jau daliya with ghiya and dal","Jau spinach roti + curd","Methi roti + curd"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jau roti"]},{"choices":["Ghiya sabji","Palak paneer"]},{"choices":["Salad"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup"]}]}]},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Coffee + roasted makhana","Millet bhelpuri"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Kapli atta roti + sabji + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Ghiya onion tomato soup + mushroom tikka with veggies"]}]}]}]},{"id":"cinnamon-barley-water","number":17,"group":"plate","name":"Cinnamon, jeera and barley water","waterName":"Cinnamon, jeera, aloe","motif":"barley","blurb":"Five days. Days 1 and 2 match. Day 3 is the detox day. Days 4 and 5 match. Pearl barley water is the drink for the day.","cycleNote":"The morning glass has aloe vera, melon seeds, and almonds. Amla is not written here.","morning":{"title":"Early morning water","when":"Soak overnight, strain, and drink it lukewarm","steps":["Soak a small piece of cinnamon and ½ tsp jeera in 1 glass of water overnight.","Strain it and lukewarm it in the morning.","Add 1 tsp aloe vera juice, and drink it.","Eat 1 tsp melon seeds and 4 almonds."]},"juice":{"title":"Green juice","when":"10 minutes after the morning water","steps":["½ cup palak or moringa leaves.","4–5 mint leaves.","½ cucumber.","1 guava or 1 apple.","Blend with water and drink.","You can use ¼ tsp moringa powder instead of moringa leaves."],"carried":"The note says green juice and does not restate the blend. This is the half-cup palak juice, with guava or apple."},"detox":{"title":"Pearl barley water","when":"Through the day","steps":["Soak 1 tbsp pearl barley in 6 glasses of water overnight, in a cool place.","Strain in the morning and give it a slight boil.","Let it cool, and drink it the whole day."]},"days":[{"day":1,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Milk + 2 tsp oats"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Mint tea + apple + green salad"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg sandwich","Veg atta noodles with veggies"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Hibiscus tea + 1 cracker"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + makhana chaat","Egg omelette with veggies"]}]}],"title":"With Day 2","note":"The note writes Day 1 and Day 2 as one plate."},{"day":2,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Milk + 2 tsp oats"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Mint tea + apple + green salad"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Veg sandwich","Veg atta noodles with veggies"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Hibiscus tea + 1 cracker"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + makhana chaat","Egg omelette with veggies"]}]}],"title":"With Day 1","note":"The note writes Day 1 and Day 2 as one plate."},{"day":3,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Papaya + milk"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Lukewarm lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Jau veg stuffed cheela with chilli flakes and oregano, no salt, + raita"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Papaya chia pudding"]}]}],"title":"Detox day","tags":["detox","salt-free"]},{"day":4,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Apple + 1 tsp soaked pumpkin seeds"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Missi roti + green veg such as ghiya or bhindi"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Hibiscus tea + apple","Coffee + almonds"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + 2–3 boiled egg whites with veggies"]}]}],"title":"With Day 5","note":"The note writes Day 4 and Day 5 as one plate."},{"day":5,"slots":[{"id":"breakfast","label":"Breakfast","groups":[{"choices":["Apple + 1 tsp soaked pumpkin seeds"]}]},{"id":"mid","label":"Mid-morning","groups":[{"choices":["Lemon water"]}]},{"id":"lunch","label":"Lunch","groups":[{"choices":["Missi roti + green veg such as ghiya or bhindi"]}]},{"id":"evening","label":"Evening","groups":[{"choices":["Hibiscus tea + apple","Coffee + almonds"]}]},{"id":"dinner","label":"Dinner","groups":[{"choices":["Veg soup + 2–3 boiled egg whites with veggies"]}]}],"title":"With Day 4","note":"The note writes Day 4 and Day 5 as one plate."}]}],"groupLabel":{"plate":"Changing plate","repeat":"Same meals each day","detox":"Detox","festival":"Festival"},"tagLabel":{"low-salt":"Low salt","salt-free":"Salt-free","detox":"Detox day","vrat":"Fasting day"},"vegetables":["Cauliflower","Broccoli","Cabbage","Radish","Mushrooms","Ghiya","Tori","Pumpkin","Baingan","Zucchini","Palak","Beans","Capsicum","Bell peppers","Avocado","Ginger","Garlic","Lettuce"],"fruits":["Berries and strawberry","Papaya and guava, preferably when a day’s plate recommends them"],"otherFoods":["Almonds, kaju, pista, and walnut","Pumpkin seeds and sunflower seeds","Quinoa","Chia seeds","Paneer and tofu","Eggs and chicken","Curd and lassi","Cream, desi ghee, butter, and Amul butter","Olive oil","Coconut milk and almond milk"],"avoids":["Dairy milk","Wheat","Oats","Barley","Biscuits"],"glossary":[{"word":"Jeera / zeera","means":"Cumin"},{"word":"Chhoti elaichi","means":"Green cardamom"},{"word":"Saunf","means":"Fennel"},{"word":"Sabut dhaniya","means":"Whole coriander seed"},{"word":"Ajwain","means":"Carom seed"},{"word":"Dalchini","means":"Cinnamon"},{"word":"Haldi","means":"Turmeric"},{"word":"Kesar","means":"Saffron"},{"word":"Amla","means":"Indian gooseberry"},{"word":"Gond katira","means":"Tragacanth gum"},{"word":"Makhana","means":"Fox nuts"},{"word":"Ghiya / lauki","means":"Bottle gourd"},{"word":"Tori","means":"Ridge gourd"},{"word":"Jau","means":"Barley"},{"word":"Jowar","means":"Sorghum"},{"word":"Suji","means":"Semolina"},{"word":"Daliya","means":"Broken-grain porridge"},{"word":"Poha","means":"Flattened rice"},{"word":"Cheela","means":"Savoury pancake"},{"word":"Appe","means":"Paniyaram, a savoury dumpling"},{"word":"Besan","means":"Gram flour"},{"word":"Missi roti","means":"Spiced gram and wheat roti"},{"word":"Raita","means":"Yogurt with vegetables or fruit"},{"word":"Bhelpuri","means":"Puffed savoury snack"},{"word":"Kanji","means":"Fermented rice water"},{"word":"Palak","means":"Spinach"},{"word":"Baingan","means":"Eggplant"},{"word":"Makki","means":"Maize"},{"word":"Mooli","means":"Radish"},{"word":"Kapli","means":"Emmer wheat, as the note names it"},{"word":"Isabgol","means":"Psyllium husk"},{"word":"Anaar","means":"Pomegranate"},{"word":"Khajur","means":"Dates"},{"word":"Kachhi lassi","means":"Plain lassi, unsweetened"},{"word":"Trifala","means":"Triphala powder"},{"word":"Nutrela","means":"Soya granules"},{"word":"Sargi","means":"The pre-dawn meal before a fast"},{"word":"Gud","means":"Jaggery"},{"word":"Katori","means":"A small bowl"}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const app = document.getElementById("app");
+const KEY = "diet-calendar-html-v1";
+
+const saved = read();
+const state = {
+  planId: saved.planId || DATA.plans[0].id,
+  view: "today",
+  selected: null,
+  browseYear: null,
+  browseMonth: null,
+  checks: saved.checks || {},
+  choices: saved.choices || {},
+  hint: saved.hint !== false,
+  noteTab: "allowed",
+  filter: "all",
+};
+
+function read() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function persist() {
+  try {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        planId: state.planId,
+        checks: state.checks,
+        choices: state.choices,
+        hint: state.hint,
+      }),
+    );
+  } catch {
+    /* The page still works if storage is blocked. */
+  }
+}
+
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (ch) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch],
+  );
+}
+
+function iso(date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return date.getFullYear() + "-" + month + "-" + day;
+}
+
+function parseIso(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function selectedDate() {
+  return state.selected ? parseIso(state.selected) : new Date();
+}
+
+function plan() {
+  return DATA.plans.find((item) => item.id === state.planId) || DATA.plans[0];
+}
+
+function dietDayNumber(dayOfMonth, cycle) {
+  return ((dayOfMonth - 1) % cycle) + 1;
+}
+
+function dietDay(date) {
+  const current = plan();
+  const n = dietDayNumber(date.getDate(), current.days.length);
+  return current.days[n - 1];
+}
+
+function longDate(date) {
+  return date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+}
+
+function monthName(year, month) {
+  return new Date(year, month, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+}
+
+function wash(tags) {
+  if (!tags || !tags.length) return "";
+  if (tags.includes("vrat")) return "vrat";
+  if (tags.includes("detox")) return "detox";
+  if (tags.includes("salt-free")) return "salt-free";
+  if (tags.includes("low-salt")) return "low-salt";
+  return "";
+}
+
+function sameMenu(current) {
+  if (current.days.length < 2) return false;
+  const first = JSON.stringify(current.days[0].slots);
+  return current.days.every((day) => JSON.stringify(day.slots) === first);
+}
+
+function activeId(slots, date) {
+  if (iso(date) !== iso(new Date())) return null;
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const timed = slots.filter((slot) => typeof slot.at === "number");
+  for (let i = 0; i < timed.length; i += 1) {
+    const slot = timed[i];
+    const end = slot.until || (timed[i + 1] && timed[i + 1].at) || slot.at + 75;
+    if (minutes >= slot.at && minutes < end) return slot.id;
+  }
+  return null;
+}
+
+function mapping(year, month, cycle) {
+  const first = new Date(year, month, 1);
+  const next = new Date(year, month + 1, 1);
+  const last = new Date(year, month + 1, 0).getDate();
+  const fmt = (date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  if (cycle >= last) {
+    return fmt(first) + " is Day 1. This plate is " + cycle + " days. " + fmt(next) + " starts at Day 1.";
+  }
+  const again = new Date(year, month, cycle + 1);
+  return fmt(first) + " is Day 1. This plate is " + cycle + " days, so " + fmt(again) + " is Day 1 again. " + fmt(next) + " starts at Day 1.";
+}
+
+function standalone() {
+  return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+}
+
+function header() {
+  const date = selectedDate();
+  const current = plan();
+  const day = dietDay(date);
+  return (
+    '<p class="kicker">Diet calendar</p>' +
+    '<h1>' + esc(longDate(date)) + "</h1>" +
+    '<p class="sub">Day ' + day.day + " of " + current.days.length + " · " + esc(current.name) + "</p>"
+  );
+}
+
+function saveCard() {
+  if (!state.hint || standalone()) return "";
+  return (
+    '<section class="save">' +
+    '<p class="kicker">Keep it on your home screen</p>' +
+    "<p>Open Safari first, then this page. If Supernote opens it, you tapped a saved file. That app takes HTML files, so Safari never sees them.</p>" +
+    "<ol>" +
+    "<li>Open Safari. Leave Files and Supernote closed.</li>" +
+    "<li>Tap the address bar and open this page there.</li>" +
+    "<li>Tap Share, then Add to Home Screen, then Add.</li>" +
+    "</ol>" +
+    "<p>The icon is named Diet. After it has loaded once, it still opens with no connection.</p>" +
+    '<div class="row"><button class="btn" type="button" data-act="hint-hide">Hide</button></div>' +
+    "</section>"
+  );
+}
+
+function ritualCard(ritual, key, dateIso) {
+  const on = !!state.checks[dateIso + "|" + key];
+  return (
+    '<article class="card">' +
+    "<h3>" + esc(ritual.title) + "</h3>" +
+    '<p class="when">' + esc(ritual.when) + "</p>" +
+    (ritual.carried ? '<p class="carried">' + esc(ritual.carried) + "</p>" : "") +
+    "<ul>" + ritual.steps.map((step) => "<li>" + esc(step) + "</li>").join("") + "</ul>" +
+    check(dateIso + "|" + key, on) +
+    "</article>"
+  );
+}
+
+function check(key, on) {
+  return (
+    '<label class="check" data-act="check" data-key="' + esc(key) + '">' +
+    '<input type="checkbox" tabindex="-1"' + (on ? " checked" : "") + ">" +
+    "<span>" + (on ? "Marked" : "Had this") + "</span></label>"
+  );
+}
+
+function slotCard(slot, dateIso, active) {
+  const key = dateIso + "|" + slot.id;
+  let body = "";
+  slot.groups.forEach((group, index) => {
+    if (index > 0) body += '<p class="plus">together with</p>';
+    if (group.choices.length === 1) {
+      body += "<p>" + esc(group.choices[0]) + "</p>";
+      return;
+    }
+    const chosen = state.choices[key + "|" + index];
+    body += '<p class="pick">Pick one</p>';
+    body += group.choices
+      .map((choice, choiceIndex) => {
+        const on = chosen === choiceIndex ? " on" : "";
+        return (
+          '<button type="button" class="choice' + on + '" data-act="choice" data-key="' +
+          esc(key + "|" + index) + '" data-index="' + choiceIndex + '">' + esc(choice) + "</button>"
+        );
+      })
+      .join("");
+  });
+  return (
+    '<article class="card">' +
+    "<h3>" + esc(slot.label) + (active ? '<span class="now">Now</span>' : "") + "</h3>" +
+    (slot.time ? '<p class="when">' + esc(slot.time) + "</p>" : "") +
+    body +
+    (slot.note ? '<p class="note">' + esc(slot.note) + "</p>" : "") +
+    check(key, !!state.checks[key]) +
+    "</article>"
+  );
+}
+
+function todayView() {
+  const date = selectedDate();
+  const current = plan();
+  const day = dietDay(date);
+  const dateIso = iso(date);
+  const active = activeId(day.slots, date);
+  const keys = [];
+  if (current.morning) keys.push("ritual:morning");
+  if (current.juice) keys.push("ritual:juice");
+  day.slots.forEach((slot) => keys.push(slot.id));
+  if (current.detox) keys.push("ritual:detox");
+  const done = keys.filter((key) => state.checks[dateIso + "|" + key]).length;
+  const weekStart = new Date(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() + 6) % 7));
+  const week = [];
+  for (let i = 0; i < 7; i += 1) {
+    week.push(new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i));
+  }
+  const tags = (day.tags || []).map((tag) => '<span class="tag">' + esc(DATA.tagLabel[tag] || tag) + "</span>").join("");
+  let html = header() + saveCard();
+  html += '<div class="row">';
+  html += '<button class="btn" type="button" data-act="today">Today</button>';
+  html += '<button class="btn" type="button" data-act="shift" data-by="-1">Previous</button>';
+  html += '<button class="btn" type="button" data-act="shift" data-by="1">Next</button>';
+  html += "</div>";
+  html += '<div class="week">';
+  week.forEach((item) => {
+    const on = iso(item) === dateIso ? " on" : "";
+    const today = iso(item) === iso(new Date()) ? " today" : "";
+    const weekday = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"][(item.getDay() + 6) % 7];
+    html +=
+      '<button type="button" class="' + on + today + '" data-act="pick-date" data-iso="' + iso(item) + '">' +
+      '<span class="dow">' + weekday + "</span>" +
+      '<span class="num">' + item.getDate() + "</span></button>";
+  });
+  html += "</div>";
+  html += '<div class="tags">' + tags + '<span class="tag quiet">' + done + " of " + keys.length + " marked</span></div>";
+  html += '<div class="days">';
+  current.days.forEach((item) => {
+    html +=
+      '<button type="button" class="' + (item.day === day.day ? "on" : "") + '" data-act="diet-day" data-day="' +
+      item.day + '">' + item.day + "</button>";
+  });
+  html += "</div>";
+  if (sameMenu(current)) {
+    html += '<p class="note">The meals are the same on each day of this plate. The number still moves with the date.</p>';
+  }
+  if (day.note) html += '<p>' + esc(day.note) + "</p>";
+  if (current.morning) html += ritualCard(current.morning, "ritual:morning", dateIso);
+  if (current.juice) html += ritualCard(current.juice, "ritual:juice", dateIso);
+  day.slots.forEach((slot) => {
+    html += slotCard(slot, dateIso, active === slot.id);
+  });
+  if (current.detox) html += ritualCard(current.detox, "ritual:detox", dateIso);
+  html += '<p class="note">A list is a choice. “Together with” means have both. ';
+  html += '<button class="linkish" type="button" data-act="clear">Clear this day</button>. ';
+  html += '<button class="linkish" type="button" data-act="view" data-view="notes">Kitchen notes</button>.</p>';
+  return html;
+}
+
+function monthCells(year, month) {
+  const first = new Date(year, month, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const start = new Date(year, month, 1 - lead);
+  const cells = [];
+  for (let i = 0; i < 42; i += 1) {
+    cells.push(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+  }
+  if (cells[35].getMonth() !== month) return cells.slice(0, 35);
+  return cells;
+}
+
+function monthView() {
+  const date = selectedDate();
+  const year = state.browseYear == null ? date.getFullYear() : state.browseYear;
+  const month = state.browseMonth == null ? date.getMonth() : state.browseMonth;
+  const current = plan();
+  const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  let html = '<p class="kicker">The month</p>';
+  html += '<div class="monthhead"><h2>' + esc(monthName(year, month)) + "</h2>";
+  html += '<div class="row">';
+  html += '<button class="btn" type="button" data-act="month" data-by="-1" aria-label="Previous month">‹</button>';
+  html += '<button class="btn" type="button" data-act="month" data-by="1" aria-label="Next month">›</button>';
+  html += "</div></div>";
+  html += '<p class="sub">' + esc(mapping(year, month, current.days.length)) + "</p>";
+  html += '<div class="grid">';
+  names.forEach((name) => {
+    html += '<span class="dow">' + name + "</span>";
+  });
+  monthCells(year, month).forEach((item) => {
+    const inMonth = item.getMonth() === month;
+    const day = current.days[dietDayNumber(item.getDate(), current.days.length) - 1];
+    const classes = ["cell", wash(day.tags)];
+    if (!inMonth) classes.push("off");
+    if (iso(item) === iso(date)) classes.push("on");
+    if (iso(item) === iso(new Date())) classes.push("today");
+    html +=
+      '<button type="button" class="' + classes.join(" ") + '" data-act="pick-date" data-iso="' + iso(item) + '" data-open="today">' +
+      '<span class="num">' + item.getDate() + '</span><span class="dtag">D' + day.day + "</span></button>";
+  });
+  html += "</div>";
+  html += '<p class="legend">';
+  html += '<span><i class="swatch" style="background:#e6f3ec"></i>Salt-free</span>';
+  html += '<span><i class="swatch" style="background:#f8f0dc"></i>Low salt</span>';
+  html += '<span><i class="swatch" style="background:#f8e7eb"></i>Detox</span>';
+  html += '<span><i class="swatch" style="background:#f4eaf8"></i>Fast</span>';
+  html += "</p>";
+  return html;
+}
+
+function platesView() {
+  const filters = [
+    ["all", "All"],
+    ["plate", "Changing"],
+    ["repeat", "Same each day"],
+    ["detox", "Detox"],
+    ["festival", "Festival"],
+  ];
+  let html = '<p class="kicker">17 plates</p><h2>Pick the one you are on</h2>';
+  html += '<div class="row">';
+  filters.forEach((item) => {
+    html +=
+      '<button type="button" class="chip' + (state.filter === item[0] ? " on" : "") +
+      '" data-act="filter" data-filter="' + item[0] + '">' + item[1] + "</button>";
+  });
+  html += "</div>";
+  DATA.plans.forEach((item) => {
+    if (state.filter !== "all" && item.group !== state.filter) return;
+    html +=
+      '<button type="button" class="plan' + (item.id === state.planId ? " on" : "") +
+      '" data-act="plan" data-id="' + esc(item.id) + '">' +
+      '<span class="numtag">' + String(item.number).padStart(2, "0") + "</span> " +
+      "<b>" + esc(item.name) + "</b>" +
+      "<span>" + esc(DATA.groupLabel[item.group]) + " · " + item.days.length + " days · " + esc(item.waterName) + "</span>" +
+      "<span>" + esc(item.blurb) + "</span></button>";
+  });
+  html += '<p><button class="linkish" type="button" data-act="view" data-view="notes">Kitchen notes</button></p>';
+  return html;
+}
+
+function notesView() {
+  const tabs = [
+    ["allowed", "Allowed"],
+    ["avoid", "Avoid"],
+    ["words", "Words"],
+  ];
+  let html = '<p class="kicker">Kitchen notes</p><h2>What the plates allow</h2><div class="row">';
+  tabs.forEach((tab) => {
+    html +=
+      '<button type="button" class="chip' + (state.noteTab === tab[0] ? " on" : "") +
+      '" data-act="notes" data-tab="' + tab[0] + '">' + tab[1] + "</button>";
+  });
+  html += "</div>";
+  if (state.noteTab === "allowed") {
+    html += pills("Vegetables", DATA.vegetables) + pills("Fruit", DATA.fruits) + pills("Also allowed", DATA.otherFoods);
+  } else if (state.noteTab === "avoid") {
+    html += pills("Don’ts", DATA.avoids);
+    html += "<p class=\"note\">Some written meals use milk, wheat, oats, barley, or a biscuit. They are shown the way the note wrote them.</p>";
+  } else {
+    html += DATA.glossary
+      .map((entry) => '<p class="word"><b>' + esc(entry.word) + "</b><span>" + esc(entry.means) + "</span></p>")
+      .join("");
+  }
+  html += saveCard();
+  return html;
+}
+
+function pills(title, items) {
+  return "<h3>" + esc(title) + '</h3><div class="pills">' + items.map((item) => '<span class="pill">' + esc(item) + "</span>").join("") + "</div>";
+}
+
+function draw(scrollTop) {
+  const view = state.view === "month" ? monthView() : state.view === "plates" ? platesView() : state.view === "notes" ? notesView() : todayView();
+  app.innerHTML = view;
+  document.querySelectorAll(".nav button").forEach((button) => {
+    button.classList.toggle("on", button.dataset.view === state.view);
+  });
+  if (scrollTop === true) window.scrollTo(0, 0);
+  else if (typeof scrollTop === "number") window.scrollTo(0, scrollTop);
+}
+
+function shift(by) {
+  const date = selectedDate();
+  const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + by);
+  state.selected = iso(next);
+  state.browseYear = next.getFullYear();
+  state.browseMonth = next.getMonth();
+}
+
+function jumpDietDay(dayNumber) {
+  const date = selectedDate();
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  const last = new Date(year, month + 1, 0).getDate();
+  const cycle = plan().days.length;
+  const after = date.getDate();
+  let found = null;
+  for (let day = after + 1; day <= last; day += 1) {
+    if (dietDayNumber(day, cycle) === dayNumber) {
+      found = day;
+      break;
+    }
+  }
+  if (!found) {
+    for (let day = 1; day <= after; day += 1) {
+      if (dietDayNumber(day, cycle) === dayNumber) {
+        found = day;
+        break;
+      }
+    }
+  }
+  state.selected = iso(new Date(year, month, found || 1));
+}
+
+document.body.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-act]");
+  if (!target) return;
+  const act = target.dataset.act;
+  if (act === "view") {
+    state.view = target.dataset.view;
+    draw(true);
+    return;
+  }
+  if (act === "today") {
+    state.selected = null;
+    state.browseYear = null;
+    state.browseMonth = null;
+    state.view = "today";
+    draw(true);
+    return;
+  }
+  if (act === "shift") {
+    shift(Number(target.dataset.by));
+    draw();
+    return;
+  }
+  if (act === "pick-date") {
+    state.selected = target.dataset.iso;
+    const date = parseIso(state.selected);
+    state.browseYear = date.getFullYear();
+    state.browseMonth = date.getMonth();
+    if (target.dataset.open) state.view = target.dataset.open;
+    draw(state.view === "today");
+    return;
+  }
+  if (act === "month") {
+    const date = selectedDate();
+    const year = state.browseYear == null ? date.getFullYear() : state.browseYear;
+    const month = state.browseMonth == null ? date.getMonth() : state.browseMonth;
+    const next = new Date(year, month + Number(target.dataset.by), 1);
+    state.browseYear = next.getFullYear();
+    state.browseMonth = next.getMonth();
+    draw();
+    return;
+  }
+  if (act === "diet-day") {
+    jumpDietDay(Number(target.dataset.day));
+    draw();
+    return;
+  }
+  if (act === "plan") {
+    state.planId = target.dataset.id;
+    state.view = "today";
+    persist();
+    draw(true);
+    return;
+  }
+  if (act === "filter") {
+    state.filter = target.dataset.filter;
+    draw(window.scrollY);
+    return;
+  }
+  if (act === "notes") {
+    state.noteTab = target.dataset.tab;
+    draw(window.scrollY);
+    return;
+  }
+  if (act === "choice") {
+    state.choices[target.dataset.key] = Number(target.dataset.index);
+    persist();
+    draw(window.scrollY);
+    return;
+  }
+  if (act === "check") {
+    event.preventDefault();
+    const key = target.dataset.key;
+    state.checks[key] = !state.checks[key];
+    persist();
+    draw(window.scrollY);
+    return;
+  }
+  if (act === "clear") {
+    const prefix = iso(selectedDate()) + "|";
+    Object.keys(state.checks).forEach((key) => {
+      if (key.startsWith(prefix)) delete state.checks[key];
+    });
+    persist();
+    draw(window.scrollY);
+    return;
+  }
+  if (act === "hint-hide") {
+    state.hint = false;
+    persist();
+    draw(window.scrollY);
+  }
+});
+
+draw(true);
+
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+</script>
+</body>
+</html>
