@@ -43,6 +43,7 @@ jobs:
           cp robots.txt _site/
           cp _headers _site/
           cp -r .well-known _site/
+          cp -r diet _site/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
