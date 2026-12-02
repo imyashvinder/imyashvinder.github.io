@@ -1,4 +1,4 @@
-const CACHE = "diet-calendar-v10";
+const CACHE = "diet-calendar-v11";
 
 function pageUrl() {
   return new URL("./", self.registration.scope).href;
@@ -6,7 +6,7 @@ function pageUrl() {
 
 self.addEventListener("install", (event) => {
   const base = new URL("./", self.registration.scope);
-  const files = ["", "manifest.webmanifest", "apple-touch-icon.png", "sw.js"].map((name) => new URL(name, base).href);
+  const files = ["", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "sw.js"].map((name) => new URL(name, base).href);
   event.waitUntil(
     caches
       .open(CACHE)
