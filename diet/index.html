@@ -85,9 +85,30 @@ h1 {
   font-size: clamp(30px, 8vw, 48px);
   line-height: 1.05;
   overflow-wrap: break-word;
+  padding-right: 52px;
 }
 
-h2 { font-size: clamp(26px, 6vw, 40px); line-height: 1.1; }
+h2 { font-size: clamp(26px, 6vw, 40px); line-height: 1.1; padding-right: 52px; }
+
+.download {
+  position: fixed;
+  z-index: 6;
+  top: calc(8px + env(safe-area-inset-top));
+  right: max(var(--pad), env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+@media (min-width: 720px) {
+  .download { right: max(var(--pad), calc((100% - var(--content)) / 2)); }
+}
 
 .start {
   display: block;
@@ -275,8 +296,9 @@ h2 { font-size: clamp(26px, 6vw, 40px); line-height: 1.1; }
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
+  padding-right: 52px;
 }
-.monthhead h2 { margin: 0; }
+.monthhead h2 { margin: 0; padding-right: 0; }
 
 .grid {
   display: grid;
@@ -398,6 +420,9 @@ h2 { font-size: clamp(26px, 6vw, 40px); line-height: 1.1; }
 </style>
 </head>
 <body>
+<a class="download" href="90-DaySequentialDietChart.pdf" download="90-DaySequentialDietChart.pdf" aria-label="Download the 90-day diet chart">
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+</a>
 <div id="app"></div>
 <nav class="nav" aria-label="Sections">
   <button type="button" data-act="view" data-view="today">Today</button>
