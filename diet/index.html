@@ -127,18 +127,6 @@ h2 { font-size: clamp(26px, 6vw, 40px); line-height: 1.1; }
   font-size: 15px;
 }
 
-.save {
-  margin: 14px 0 4px;
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: #fff4e8;
-}
-
-.save ol { margin: 8px 0; padding-left: 1.2rem; }
-.save li { margin: 4px 0; }
-.save p { margin: 8px 0 0; font-size: 15px; }
-
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 .btn, .choice, .plan, .chip {
@@ -433,7 +421,6 @@ const state = {
   browseMonth: null,
   checks: saved.checks || {},
   choices: saved.choices || {},
-  hint: saved.hint !== false,
   noteTab: "allowed",
   filter: "all",
 };
@@ -454,7 +441,6 @@ function persist() {
         start: state.start,
         checks: state.checks,
         choices: state.choices,
-        hint: state.hint,
       }),
     );
   } catch {
@@ -564,10 +550,6 @@ function startField() {
   );
 }
 
-function standalone() {
-  return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-}
-
 function header() {
   const date = selectedDate();
   const meal = entry(date);
@@ -575,23 +557,6 @@ function header() {
     '<p class="kicker">Diet calendar</p>' +
     '<h1>' + esc(longDate(date)) + "</h1>" +
     '<p class="sub">Day ' + meal.n + " of 90 · " + esc(meal.current.name) + "</p>"
-  );
-}
-
-function saveCard() {
-  if (!state.hint || standalone()) return "";
-  return (
-    '<section class="save">' +
-    '<p class="kicker">Keep it on your home screen</p>' +
-    "<p>Open Safari first, then this page. If Supernote opens it, you tapped a saved file. That app takes HTML files, so Safari never sees them.</p>" +
-    "<ol>" +
-    "<li>Open Safari. Leave Files and Supernote closed.</li>" +
-    "<li>Tap the address bar and open this page there.</li>" +
-    "<li>Tap Share, then Add to Home Screen, then Add.</li>" +
-    "</ol>" +
-    "<p>The icon is named Diet. After it has loaded once, it still opens with no connection.</p>" +
-    '<div class="row"><button class="btn" type="button" data-act="hint-hide">Hide</button></div>' +
-    "</section>"
   );
 }
 
@@ -667,7 +632,7 @@ function todayView() {
     week.push(new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i));
   }
   const tags = (day.tags || []).map((tag) => '<span class="tag ' + esc(tag) + '">' + esc(DATA.tagLabel[tag] || tag) + "</span>").join("");
-  let html = header() + saveCard();
+  let html = header();
   html += '<div class="row">';
   html += '<button class="btn" type="button" data-act="today">Today</button>';
   html += '<button class="btn" type="button" data-act="shift" data-by="-1">Previous</button>';
@@ -814,7 +779,6 @@ function notesView() {
       .map((entry) => '<p class="word"><b>' + esc(entry.word) + "</b><span>" + esc(entry.means) + "</span></p>")
       .join("") + "</div>";
   }
-  html += saveCard();
   return html;
 }
 
@@ -934,11 +898,6 @@ document.body.addEventListener("click", (event) => {
     persist();
     draw(window.scrollY);
     return;
-  }
-  if (act === "hint-hide") {
-    state.hint = false;
-    persist();
-    draw(window.scrollY);
   }
 });
 
